@@ -1,0 +1,46 @@
+services:
+  client1:
+    build: {context: ., target: client}
+    networks: [clients]
+    volumes: [lab-keys:/root/.ssh:ro]
+    depends_on: [proxy]
+  client2:
+    build: {context: ., target: client}
+    networks: [clients]
+    depends_on: [proxy]
+  proxy:
+    build: {context: ., target: proxy}
+    networks:
+      clients:
+        aliases: [shop.test, news.test]
+      upstream:
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    depends_on: [front1, front2, ssh-server]
+  front1:
+    build: {context: ., target: web}
+    environment: {FRONT: front1}
+    networks: [upstream, data]
+    depends_on: [backend]
+  front2:
+    build: {context: ., target: web}
+    environment: {FRONT: front2}
+    networks: [upstream, data]
+    depends_on: [backend]
+  backend:
+    build: {context: ., target: web}
+    networks: [data]
+  ssh-server:
+    build: {context: ., target: ssh-server}
+    hostname: ssh-target
+    volumes: [lab-keys:/keys]
+    networks: [upstream]
+
+networks:
+  clients:
+  upstream:
+  data:
+
+volumes:
+  lab-keys:

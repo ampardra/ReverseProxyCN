@@ -1,0 +1,7 @@
+*
+!go.mod
+!proxy/
+!proxy/*.go
+!lab/
+!lab/*.sh
+!lab/*.js

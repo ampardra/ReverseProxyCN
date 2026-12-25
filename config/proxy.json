@@ -1,0 +1,22 @@
+{
+  "http_listen": ":8080",
+  "ssh_listen": ":2222",
+  "ssh_target": "ssh-server:22",
+  "log_file": "logs/proxy.log",
+  "rate_limit": { "requests": 60, "window_seconds": 60 },
+  "algorithm": "round_robin",
+  "pools": {
+    "one": ["front1:3000"],
+    "two": ["front2:3000"],
+    "both": ["front1:3000", "front2:3000"]
+  },
+  "routes": [
+    { "host": "shop.test", "method": "GET",  "path": "/",        "pool": "one" },
+    { "host": "news.test", "method": "GET",  "path": "/",        "pool": "two" },
+    { "host": "shop.test", "method": "GET",  "path": "/other",  "pool": "two" },
+    { "host": "shop.test", "method": "GET",  "path": "/echo",   "pool": "two" },
+    { "host": "shop.test", "method": "POST", "path": "/echo",   "pool": "one" },
+    { "host": "shop.test", "method": "GET",  "path": "/headers","pool": "one" },
+    { "host": "shop.test", "method": "GET",  "path": "/pool",   "pool": "both" }
+  ]
+}
